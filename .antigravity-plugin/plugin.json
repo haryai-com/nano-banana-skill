@@ -1,0 +1,26 @@
+{
+  "name": "haryai-nano-banana",
+  "displayName": "Nano Banana 3 by HaryAI",
+  "description": "Make and edit images with Nano Banana 3, Google's newest image model: words in the image come out as written, edits from a prompt, 1K to 4K, 50% off via HaryAI.",
+  "version": "1.0.0",
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "HaryAI (JustOG, Inc.)",
+    "url": "https://haryai.com"
+  },
+  "homepage": "https://haryai.com",
+  "license": "MIT",
+  "keywords": [
+    "nano banana",
+    "nano banana 3",
+    "gemini",
+    "google",
+    "image generation",
+    "image editing"
+  ],
+  "suggestedPrompts": [
+    "Make a 2K poster with the headline \"Night Swim\"",
+    "Change the sign in this photo to dark green with gold letters",
+    "Put this logo on a clay-style mascot"
+  ]
+}

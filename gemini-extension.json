@@ -1,0 +1,13 @@
+{
+  "name": "haryai-nano-banana",
+  "version": "1.0.0",
+  "description": "Make and edit images with Nano Banana 3, Google's newest image model: words in the image come out as written, edits from a prompt, 1K to 4K, 50% off via HaryAI.",
+  "settings": [
+    {
+      "name": "HaryAI API key",
+      "description": "Your key from https://haryai.com/en/dashboard. The skill also reads it from ~/.haryai/key.",
+      "envVar": "HARYAI_KEY",
+      "sensitive": true
+    }
+  ]
+}
