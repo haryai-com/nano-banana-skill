@@ -43,6 +43,9 @@ node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "A minimalist concert 
 node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "A bakery storefront sign that reads \"晨光面包 Morning Bread\", warm morning light, photo" --ratio 3:2
 node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "Make the sign dark green with gold letters, keep everything else the same" --image out/sign.jpg
 node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "A clay-style mascot holding the logo from image 1" --image logo.png --estimate   # price only, nothing sent
+node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "A small ceramic cat figurine, isolated subject, studio product cutout" --transparent --size 2K
+node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs --image character.png --layers "back hair, left twin tail, right twin tail, body and clothes, arms and hands, face and neck, front hair"
+node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs --image poster.png --upscale 4K
 ```
 
 ## Cost

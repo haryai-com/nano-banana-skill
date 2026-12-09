@@ -10,6 +10,9 @@
 //   --size <1K|2K|4K|WIDTHxHEIGHT>   default 1K; WIDTHxHEIGHT picks the nearest ratio and tier
 //   --ratio <1:1|2:3|3:2|3:4|4:3|4:5|5:4|9:16|16:9|21:9>   aspect ratio (default 1:1, or the input image's shape when editing)
 //   --image <file|URL>      an image to edit or to follow, repeatable (up to 14); sends the request to /v1/images/edits
+//   --transparent           a PNG with a transparent background (Gemini format)
+//   --layers "<a, b, c>"    split --image into these layers, named bottom to top, one aligned PNG each (Gemini format)
+//   --upscale <4K|8K>       upscale --image (Gemini format; no prompt needed)
 //   --out <dir|file.png>    default ./out
 //   --estimate              print the settings and the estimated price, then stop (nothing is sent)
 //   --yes                   skip the price line's 3 second pause
@@ -18,6 +21,8 @@
 // API reference: https://haryai.com/docs/image.md
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { request as httpsRequest } from "node:https";
+import { request as httpRequest } from "node:http";
 import { homedir } from "node:os";
 import { basename, dirname, extname, join } from "node:path";
 
@@ -34,7 +39,7 @@ const words = [];
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
-  if (a === "--yes" || a === "--estimate") o[a.slice(2)] = true;
+  if (a === "--yes" || a === "--estimate" || a === "--transparent") o[a.slice(2)] = true;
   else if (a === "--image") o.image.push(argv[++i]);
   else if (a.startsWith("--")) o[a.slice(2)] = argv[++i];
   else words.push(a);
@@ -45,7 +50,10 @@ const die = (msg) => {
   console.error(msg);
   process.exit(1);
 };
-if (!prompt) die('Usage: node nano-banana.mjs "<prompt>" [--size 1K|2K|4K] [--ratio 16:9] [--image file] [--model id] [--out dir] [--estimate]');
+const native = o.transparent || o.layers || o.upscale;
+if ((o.layers || o.upscale) && !o.image.length) die("--layers and --upscale need --image.");
+if (o.upscale && !["4K", "8K"].includes(String(o.upscale).toUpperCase())) die("--upscale takes 4K or 8K.");
+if (!prompt && !o.layers && !o.upscale) die('Usage: node nano-banana.mjs "<prompt>" [--size 1K|2K|4K] [--ratio 16:9] [--image file] [--model id] [--out dir] [--estimate]');
 if (o.image.length > 14) die("At most 14 images.");
 
 // The model's card: this key's own prices from /v1/models, else the public catalog.
@@ -77,10 +85,21 @@ if (m.kind !== "image" || m.dialect !== "aspect") die(`${o.model} isn't a Nano B
 const t = tier(o.size);
 const per = m.price?.perImage?.[t];
 if (!per) die(`${m.name} sizes: ${(m.sizes || []).join(", ")}.`);
-console.log(
-  `${m.name}, ${t}${o.ratio ? `, ${o.ratio}` : ""}${o.image.length ? `, editing or following ${o.image.length} image${o.image.length > 1 ? "s" : ""}` : ""}: ` +
-    `about $${per} for the image, plus its thinking (billed as text output, usually a tenth to a quarter more)`,
-);
+if (o.layers) {
+  const n = String(o.layers).split(",").filter((x) => x.trim()).length + 1;
+  console.log(`${m.name}, split into ${n} layers (a background plate and ${n - 1} named ones): about $${(per * n).toFixed(3)} plus its thinking. Takes two to seven minutes.`);
+} else if (o.upscale) {
+  const up = String(o.upscale).toUpperCase();
+  // An 8K image is three times a 4K one's image tokens (11,340 against 3,780).
+  const per4k = m.price?.perImage?.["4K"] || per;
+  console.log(`${m.name}, upscale to ${up}: about $${(up === "8K" ? per4k * 3 : per4k).toFixed(3)} (no thinking). Takes one to four minutes.`);
+} else {
+  console.log(
+    `${m.name}, ${t}${o.ratio ? `, ${o.ratio}` : ""}${o.transparent ? ", transparent background" : ""}${o.image.length ? `, editing or following ${o.image.length} image${o.image.length > 1 ? "s" : ""}` : ""}: ` +
+      `about $${per} for the image, plus its thinking (billed as text output, usually a tenth to a quarter more)`,
+  );
+}
+if (native) console.log("Needs at least $0.20 of balance to start; you pay what it actually uses.");
 if (o.estimate) process.exit(0);
 if (!o.yes) await sleep(3);
 
@@ -92,6 +111,74 @@ async function blob(src) {
     return { blob: new Blob([await r.arrayBuffer()], { type: r.headers.get("content-type") || "image/png" }), name: basename(new URL(src).pathname) || "image.png" };
   }
   return { blob: new Blob([await readFile(src)], { type: MIME[extname(src).toLowerCase()] || "image/png" }), name: basename(src) };
+}
+
+// Gemini format: transparency, layers and upscaling. No client timeout (a
+// split takes minutes, longer than fetch waits), and the images come back as
+// links (X-HaryAI-Response-Format: url) that are downloaded one by one.
+function post(url, headers, body) {
+  // A connection of its own (agent: false) with no timeout: the shared
+  // agent's idle handling dropped a minute-long split before its reply came.
+  // The ticker keeps the process alive and tells the caller it is working.
+  const started = Date.now();
+  const tick = setInterval(() => console.error(`still working (${Math.round((Date.now() - started) / 1000)} s)`), 30000);
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = (u.protocol === "http:" ? httpRequest : httpsRequest)(u, { method: "POST", agent: false, headers: { ...headers, "Content-Length": Buffer.byteLength(body) } }, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => resolve({ status: res.statusCode, text: Buffer.concat(chunks).toString("utf8") }));
+      res.on("error", reject);
+    });
+    req.setTimeout(0);
+    req.on("error", reject);
+    req.end(body);
+  }).finally(() => clearInterval(tick));
+}
+const extOf = (mime) => (/jpe?g/.test(mime) ? ".jpg" : /webp/.test(mime) ? ".webp" : /svg/.test(mime) ? ".svg" : ".png");
+if (native) {
+  const parts = [];
+  for (const f of o.image) {
+    const b = await blob(f);
+    parts.push({ inlineData: { mimeType: b.blob.type, data: Buffer.from(await b.blob.arrayBuffer()).toString("base64") } });
+  }
+  const config = { responseModalities: ["IMAGE"] };
+  if (o.upscale) config.imageConfig = { task: "UPSCALE", imageSize: String(o.upscale).toUpperCase() };
+  else {
+    config.imageConfig = { ...(o.transparent ? { background: "TRANSPARENT" } : {}), ...(o.ratio ? { aspectRatio: o.ratio } : {}), ...(o.image.length ? {} : { imageSize: t }) };
+    let text = prompt;
+    if (o.layers) {
+      const names = String(o.layers).split(",").map((x) => x.trim()).filter(Boolean);
+      text = `Decompose this image into layers. Return a background plate with the areas behind everything filled in, then these foreground layers on transparent backgrounds, from bottom to top: ${names.join("; ")}. Every layer keeps exactly the same canvas size, position and scale as the original image so that stacking them rebuilds the picture, and the parts hidden behind other parts are filled in so each layer is complete.${prompt ? " " + prompt : ""}`;
+    }
+    parts.push({ text });
+  }
+  const r = await post(`${BASE}/v1beta/models/${o.model}:generateContent`, { "x-goog-api-key": key, "X-HaryAI-Response-Format": "url", "Content-Type": "application/json" }, JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: config }));
+  let reply = {};
+  try { reply = JSON.parse(r.text); } catch {}
+  const got = (reply.candidates?.[0]?.content?.parts || []).filter((p) => p.fileData || p.inlineData);
+  if (r.status !== 200 || !got.length) die(`Failed (${r.status}): ${JSON.stringify(reply.error || reply.promptFeedback || reply).slice(0, 500)}. A failed or refused request is not charged.`);
+  const dir = /\.(png|jpe?g|webp)$/i.test(o.out) ? dirname(o.out) : o.out;
+  await mkdir(dir, { recursive: true });
+  const stamp = Date.now();
+  for (let i = 0; i < got.length; i++) {
+    const p = got[i];
+    let bytes, mime;
+    if (p.fileData) {
+      const d = await fetch(p.fileData.fileUri);
+      if (!d.ok) die(`Can't download ${p.fileData.fileUri} (${d.status}); the link lasts a day.`);
+      bytes = Buffer.from(await d.arrayBuffer());
+      mime = p.fileData.mimeType;
+    } else {
+      bytes = Buffer.from(p.inlineData.data, "base64");
+      mime = p.inlineData.mimeType;
+    }
+    const name = o.layers ? `layer-${String(i).padStart(2, "0")}` : o.upscale ? `upscaled-${String(o.upscale).toUpperCase()}` : "nano-banana";
+    const file = join(dir, `${name}-${stamp}${got.length > 1 && !o.layers ? `-${i}` : ""}${extOf(mime)}`);
+    await writeFile(file, bytes);
+    console.log(`saved ${file}`);
+  }
+  process.exit(0);
 }
 
 let res;
