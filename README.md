@@ -60,4 +60,4 @@ Paid from your HaryAI balance per image, at 50% off Google's price: 1K $0.0168, 
 - [plugins](https://github.com/haryai-com/plugins): the HaryAI plugin for Claude Code and Codex, every video, image and chat model
 - API reference: [docs/image.md](https://haryai.com/docs/image.md)
 
-MIT. Prices as of 2026-12-09.
+MIT. Prices as of 2026-12-11.

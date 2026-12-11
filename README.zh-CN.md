@@ -57,4 +57,4 @@ node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "一个黏土风格的
 - [plugins](https://github.com/haryai-com/plugins)：Claude Code 和 Codex 用的 HaryAI 插件，视频、图片和对话模型都能用
 - 接口文档：[docs/image.md](https://haryai.com/docs/image.md)
 
-MIT 许可。价格截至 2026-12-09。
+MIT 许可。价格截至 2026-12-11。
