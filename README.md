@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-A skill that lets Claude Code or Codex make and edit images with Nano Banana 3, Google's image model released December 8, 2026, at 50% off Google's official price through [HaryAI](https://haryai.com/en/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill). Ask for an image in plain words; the agent writes the prompt, quotes the price, calls the Nano Banana 3 API and saves the file. No Google Cloud account needed. HaryAI is the model store for builders, AI filmmakers and dreamers, with video, image and chat models below their official prices.
+A skill that lets Claude Code or Codex make and edit images with Nano Banana 3, Google's image model released December 8, 2026, at 5% off Google's official price through [HaryAI](https://haryai.com/en/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill). Ask for an image in plain words; the agent writes the prompt, quotes the price, calls the Nano Banana 3 API and saves the file. No Google Cloud account needed. HaryAI is the model store for builders, AI filmmakers and dreamers, with video, image and chat models below their official prices.
 
 Nano Banana 3 is newer than the models your agent was trained on, so the skill tells it what it needs: the model id `gemini-nano-banana-3`, the sizes (1K, 2K, 4K), that words in the image come out as written (Chinese too), how to edit an image from a prompt and how the price works.
 
@@ -50,7 +50,7 @@ node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs --image poster.png --u
 
 ## Cost
 
-Paid from your HaryAI balance per image, at 50% off Google's price: 1K $0.0168, 2K $0.0252, 4K $0.0567 (Google's price 1K $0.0336, 2K $0.0504, 4K $0.1134). Nano Banana 3 thinks before it draws, and that thinking is billed as text output, usually a tenth to a quarter on top. A failed or refused request is not charged. Using the skill in Claude Code still runs on your own Claude plan; only the image is paid from HaryAI. All prices: [Nano Banana 3 API](https://haryai.com/en/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill).
+Paid from your HaryAI balance per image, at 5% off Google's price: 1K $0.0319, 2K $0.0479, 4K $0.1077 (Google's price 1K $0.0336, 2K $0.0504, 4K $0.1134). Nano Banana 3 thinks before it draws, and that thinking is billed as text output, usually a tenth to a quarter on top. A failed or refused request is not charged. Using the skill in Claude Code still runs on your own Claude plan; only the image is paid from HaryAI. All prices: [Nano Banana 3 API](https://haryai.com/en/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill).
 
 ## Related
 
@@ -60,4 +60,4 @@ Paid from your HaryAI balance per image, at 50% off Google's price: 1K $0.0168, 
 - [plugins](https://github.com/haryai-com/plugins): the HaryAI plugin for Claude Code and Codex, every video, image and chat model
 - API reference: [docs/image.md](https://haryai.com/docs/image.md)
 
-MIT. Prices as of 2026-12-16.
+MIT. Prices as of 2026-12-18.

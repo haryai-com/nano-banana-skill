@@ -25,7 +25,7 @@ Every image costs money from the user's HaryAI balance, so nothing is sent until
 3. On "Generate", run the command with `--yes`.
 4. For several images, estimate one, ask once with the total.
 
-How the price works: per image by size (1K $0.0168, 2K $0.0252, 4K $0.0567 on the public price list), plus the model's thinking, billed as text output, usually a tenth to a quarter more. Input text and each reference image (1,120 tokens) are billed as input, a small amount. A failed or refused request is not charged.
+How the price works: per image by size (1K $0.0319, 2K $0.0479, 4K $0.1077 on the public price list), plus the model's thinking, billed as text output, usually a tenth to a quarter more. Input text and each reference image (1,120 tokens) are billed as input, a small amount. A failed or refused request is not charged.
 
 Pick the smallest size that fits: 1K for drafts and anything shown on a screen, 2K for print or close detail, 4K only when the user asks for it.
 
@@ -34,7 +34,7 @@ Pick the smallest size that fits: 1K for drafts and anything shown on a screen, 
 - `--size` 1K, 2K, 4K, or `WIDTHxHEIGHT` (the nearest ratio and tier is used). Default 1K.
 - `--ratio` `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9` or `21:9`. Default square, or the input image's shape when editing.
 - `--image` an image to edit or to follow, repeatable up to 14, a local file or a URL. With it the request goes to `/v1/images/edits`.
-- `--model` another Nano Banana: `gemini-nano-banana-2.1` (Nano Banana 2.1), `gemini-3.1-flash-image` (Nano Banana 2). Use them only when the user asks; Nano Banana 3 costs the same as 2.1 and is newer.
+- `--model` another Nano Banana: `gemini-nano-banana-2.1` (Nano Banana 2.1), `gemini-3.1-flash-image` (Nano Banana 2). Use them when the user asks, or for a large batch that doesn't need 3's layers, transparent backgrounds or 8K: 2.1 costs about half as much.
 - `--out` a folder (default `./out`) or a file name.
 - `--transparent` a PNG with a transparent background. Describe the subject on its own and never mention a background, not even "no background": the model paints whatever background you name.
 - `--layers` split `--image` into layers: list the parts from the bottom of the stack to the top, comma-separated, e.g. `--layers "back hair, body, hands, face, front hair"`. You get a background plate plus one PNG per part, all the same size and aligned, numbered bottom to top (`layer-00` is the background), ready to stack in a PSD or a Live2D project. Name a few large parts first; split a face (eyes, brows, mouth) in a second run on a crop of the face. Takes two to seven minutes; about the price of one image per layer.

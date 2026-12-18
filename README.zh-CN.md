@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-装上这个 skill，Claude Code 或 Codex 就能用 Google 在 2026 年 12 月 8 日发布的图片模型 Nano Banana 3 出图和改图，通过 [HaryAI](https://haryai.com/zh/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill) 调用，价格是 Google 官方价 5 折。用大白话说想要什么图，agent 会自己写提示词、先报价、再调用 Nano Banana 3 API，把图片存下来。不用开 Google Cloud 账号。HaryAI 是超创、AI 导演和独立开发者的模型超市，视频、图片和对话模型都比官方价便宜。
+装上这个 skill，Claude Code 或 Codex 就能用 Google 在 2026 年 12 月 8 日发布的图片模型 Nano Banana 3 出图和改图，通过 [HaryAI](https://haryai.com/zh/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill) 调用，价格是 Google 官方价 95 折。用大白话说想要什么图，agent 会自己写提示词、先报价、再调用 Nano Banana 3 API，把图片存下来。不用开 Google Cloud 账号。HaryAI 是超创、AI 导演和独立开发者的模型超市，视频、图片和对话模型都比官方价便宜。
 
 Nano Banana 3 比你的 agent 训练时见过的模型都新，所以这个 skill 会把它需要知道的事告诉它：模型名是 `gemini-nano-banana-3`，支持 1K、2K、4K 三种尺寸，图里的字写什么就出什么（中文也一样），怎么只用一句提示词改图，以及怎么计费。
 
@@ -47,7 +47,7 @@ node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "一个黏土风格的
 
 ## 费用
 
-按张从 HaryAI 余额扣费，价格是 Google 官方价 5 折：1K $0.0168，2K $0.0252，4K $0.0567（Google 官方价 1K $0.0336，2K $0.0504，4K $0.1134）。Nano Banana 3 出图前会先思考，思考部分按文字输出计费，一般会多出一成到两成半。请求失败或者被拒绝不扣费。在 Claude Code 里用这个 skill，Claude 照常用你自己的订阅，只有图片从 HaryAI 扣费。全部价格见 [Nano Banana 3 API](https://haryai.com/zh/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill)。
+按张从 HaryAI 余额扣费，价格是 Google 官方价 95 折：1K $0.0319，2K $0.0479，4K $0.1077（Google 官方价 1K $0.0336，2K $0.0504，4K $0.1134）。Nano Banana 3 出图前会先思考，思考部分按文字输出计费，一般会多出一成到两成半。请求失败或者被拒绝不扣费。在 Claude Code 里用这个 skill，Claude 照常用你自己的订阅，只有图片从 HaryAI 扣费。全部价格见 [Nano Banana 3 API](https://haryai.com/zh/nano-banana-3?utm_source=github&utm_medium=readme&utm_campaign=nano-banana-skill)。
 
 ## 相关
 
@@ -57,4 +57,4 @@ node ~/.claude/skills/nano-banana/scripts/nano-banana.mjs "一个黏土风格的
 - [plugins](https://github.com/haryai-com/plugins)：Claude Code 和 Codex 用的 HaryAI 插件，视频、图片和对话模型都能用
 - 接口文档：[docs/image.md](https://haryai.com/docs/image.md)
 
-MIT 许可。价格截至 2026-12-16。
+MIT 许可。价格截至 2026-12-18。
